@@ -1,0 +1,43 @@
+import requests
+import pandas as pd
+
+# Paste your unique OpenWeatherMap API key here
+API_KEY = 4edce3d24b4e7b3f1c3f3443b245ccc8
+BASE_URL = "http://openweathermap.org"
+
+# List of cities you want to track on your dashboard
+cities = ["Mumbai", "London", "New York", "Tokyo", "Paris"]
+weather_data_list = []
+
+print("🔄 Fetching live weather data...")
+
+for city in cities:
+    # Make a web request to get the weather data in Celsius
+    params = {"q": city, "appid": API_KEY, "units": "metric"}
+    response = requests.get(BASE_URL, params=params)
+    
+    if response.status_code == 200:
+        data = response.json()
+        
+        # Extract the specific details we want
+        weather_info = {
+            "City": data["name"],
+            "Country": data["sys"]["country"],
+            "Temperature (°C)": data["main"]["temp"],
+            "Humidity (%)": data["main"]["humidity"],
+            "Condition": data["weather"][0]["description"].title()
+        }
+        weather_data_list.append(weather_info)
+    else:
+        print(f"❌ Could not find data for {city}")
+
+# 📊 Use Pandas to turn the data list into a clean Excel-style dashboard table
+df = pd.DataFrame(weather_data_list)
+
+# Display the dashboard inside your terminal
+print("\n--- 🌤️ PERSONAL WEATHER DASHBOARD ---")
+print(df.to_string(index=False))
+
+# Automatically save a copy of your dashboard data to a file
+df.to_csv("live_weather_report.csv", index=False)
+print("\n💾 Dashboard successfully saved to 'live_weather_report.csv'!")
